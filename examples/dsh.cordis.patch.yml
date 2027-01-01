@@ -1,0 +1,20 @@
+# Add this block to your DeepSeek Harness (dsh) profile patch file:
+#   Windows: %USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml
+#   macOS/Linux: ~/.dsh/profiles/desktop/cordis.patch.yml
+#
+# Tip: Put your MOSS_API_KEY in ~/.ai-vocal-cords/config.json (via `node src/cli.mjs init`)
+# or pass it via the `env` block below.
+
+- insert:
+    - id: mcp-ai-vocal-cords
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: ai-vocal-cords
+        transport: stdio
+        command: "node"
+        args:
+          - "/ABSOLUTE/PATH/TO/AI-vocal-cords/src/server.mjs"
+        env:
+          MOSS_API_KEY: "sk-your-moss-api-key"
+          MOSS_DEFAULT_VOICE: "default"
+          MOSS_AUTO_PLAY: "true"

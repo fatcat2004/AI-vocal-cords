@@ -1,0 +1,12 @@
+# Add this section to your OpenAI Codex config file:
+#   macOS/Linux: ~/.codex/config.toml
+#   Windows:     %USERPROFILE%\.codex\config.toml
+
+[mcp_servers.ai-vocal-cords]
+command = "node"
+args = ["/ABSOLUTE/PATH/TO/AI-vocal-cords/src/server.mjs"]
+
+[mcp_servers.ai-vocal-cords.env]
+MOSS_API_KEY = "sk-your-moss-api-key"
+MOSS_DEFAULT_VOICE = "default"
+MOSS_AUTO_PLAY = "true"

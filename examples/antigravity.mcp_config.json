@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ai-vocal-cords": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/AI-vocal-cords/src/server.mjs"
+      ],
+      "env": {
+        "MOSS_API_KEY": "sk-your-moss-api-key",
+        "MOSS_DEFAULT_VOICE": "default",
+        "MOSS_AUTO_PLAY": "true"
+      }
+    }
+  }
+}

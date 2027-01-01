@@ -1,0 +1,24 @@
+# Secrets & local user configs (never commit!)
+.env
+.env.local
+config.json
+secret.json
+voices.json
+
+# Generated audio clips & private voice samples (keep bundled default voice)
+clips/
+audio/
+*.wav
+!assets/default-voice.wav
+*.mp3
+*.m4a
+*.flac
+*.aac
+*.opus
+*.ogg
+
+# OS & tooling
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
