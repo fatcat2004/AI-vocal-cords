@@ -12,6 +12,7 @@ import {
   sanitizeTitlePrefix,
   buildClipFilePath,
 } from '../src/config.mjs';
+import { parseWavBuffer, concatWavBuffers } from '../src/moss.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SERVER_PATH = path.resolve(__dirname, '..', 'src', 'server.mjs');
@@ -125,6 +126,7 @@ async function testStdioMcpHandshake() {
     });
     const init = await waitForId(1);
     assert.equal(init.result.serverInfo.name, 'ai-vocal-cords');
+    assert.equal(init.result.serverInfo.version, '1.1.0');
 
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
     const toolsList = await waitForId(2);
@@ -183,7 +185,43 @@ async function testStdioMcpHandshake() {
   }
 }
 
+function makeSyntheticWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+  const blockAlign = channels * (bitsPerSample / 8);
+  const byteRate = sampleRate * blockAlign;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(36 + pcmBytes.length, 4);
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36, 'ascii');
+  header.writeUInt32LE(pcmBytes.length, 40);
+  return Buffer.concat([header, pcmBytes]);
+}
+
+function testWavConcatenation() {
+  const w1 = makeSyntheticWav(Buffer.alloc(4800, 1), 24000, 1, 16); // 100ms
+  const w2 = makeSyntheticWav(Buffer.alloc(9600, 2), 24000, 1, 16); // 200ms
+  const stitched = concatWavBuffers([w1, w2], 250); // +250ms silence = 6000 frames = 12000 bytes
+  const parsed = parseWavBuffer(stitched);
+  assert.equal(parsed.fmt.sampleRate, 24000);
+  assert.equal(parsed.fmt.numChannels, 1);
+  assert.equal(parsed.fmt.bitsPerSample, 16);
+  assert.equal(parsed.data.length, 4800 + 12000 + 9600);
+  assert.equal(parsed.data[0], 1);
+  assert.equal(parsed.data[4800], 0);
+  assert.equal(parsed.data[4800 + 12000], 2);
+  console.log(`[PASS] Zero-dependency PCM WAV stitching (${stitched.length} bytes, exact silence gap)`);
+}
+
 testWeightedPoolDistribution();
 testVoiceResolutionAndPaths();
+testWavConcatenation();
 await testStdioMcpHandshake();
 console.log('ALL TESTS PASSED');

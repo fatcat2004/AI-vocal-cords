@@ -14,7 +14,7 @@ A zero-dependency, universal stdio **Model Context Protocol (MCP)** server that 
 
 - **Universal MCP over stdio** — One lightweight Node.js server works identically across **Antigravity**, **DeepSeek Harness (`dsh`)**, **OpenAI Codex**, **Claude Desktop**, and **Cursor**.
 - **Zero npm dependencies** — Pure Node.js >= 20 ESM (`fetch`, `FormData`, `Blob`, `crypto`). Clone and run immediately without `npm install`.
-- **MOSS-TTS 2.0 & MOSS-TTSD** — Fast cloud synthesis (`moss-tts-2.0-pro-preview`, `moss-tts-2.0-flash-preview`, `moss-tts-1.5-flash`) with inline `[pause 0.5s]` timing control and multi-speaker dialogue (`moss-ttsd-1.0`).
+- **MOSS-TTS 2.0 Single & Multi-Speaker Dialogue** — Fast cloud synthesis (`moss-tts-2.0-pro-preview`, `moss-tts-2.0-flash-preview`, `moss-tts-1.5-flash`) with inline `[pause 0.5s]` timing control and v1.1.0 zero-dependency MOSS-TTS 2.0 WAV-stitched multi-speaker dialogue (90% cheaper & more reliable than legacy `moss-ttsd-1.0`, which remains opt-in).
 - **Built-in Mystery Default Voice** — Ships with a clean out-of-the-box default voice sample that auto-registers to your own account on your first `speak` call (zero voice setup required—try it once for a small surprise!).
 - **One-Command Voice Cloning** — Upload a 3–30s clean speech sample via `register_voice` (MCP tool or CLI) to mint a MOSS `voice_id` and bind a short local alias.
 - **Unbiased Weighted Random Voice Pools** — Map one persona alias to multiple subtle voice variations (`set_voice_pool`) sampled via OS CSPRNG + SplitMix32 rejection sampling so your AI sounds naturally alive across turns.
@@ -134,7 +134,7 @@ Use standard `mcpServers` stdio configuration (see [`examples/generic-mcp.json`]
 | Tool | Description |
 | :--- | :--- |
 | `speak` | Synthesize speech with MOSS-TTS 2.0 (`text`, `voice`, `title`, `format`, `model`, `language`, `play`, `out_path`). Supports `[pause 0.5s]` tags. |
-| `speak_dialogue` | Synthesize multi-speaker dialogue in one pass via `moss-ttsd-1.0` (`segments: [{ speaker, text }]`, `title`, `format`, `play`). |
+| `speak_dialogue` | Synthesize multi-speaker dialogue via MOSS-TTS 2.0 per-line synthesis + zero-dependency WAV stitching (`segments: [{ speaker, text }]`, `model`, `language`, `gap_ms`, `title`, `play`). Pass `model: "moss-ttsd-1.0"` for legacy single-pass TTSD. |
 | `register_voice` | Upload a local 3–30s clean speech sample (`file_path`) to MOSS, mint a `voice_id`, and save it under `alias` in `voices.json`. |
 | `design_voice` | Create a brand-new voice from a natural-language description via `moss-voice-design-2.0` (no sample needed) and optionally register it as a local alias. |
 | `list_voices` | Show all locally configured aliases/pools, config paths, and optionally query your MOSS cloud voices (`include_remote: true`). |

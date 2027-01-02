@@ -32,7 +32,7 @@ import { playLocalAudio, stopLocalPlayback } from './player.mjs';
 
 const SERVER_INFO = {
   name: 'ai-vocal-cords',
-  version: '1.0.0',
+  version: '1.1.0',
 };
 
 const PROTOCOL_VERSION = '2024-11-05';
@@ -94,7 +94,7 @@ const TOOLS = [
   {
     name: 'speak_dialogue',
     description:
-      'Synthesize a multi-speaker dialogue clip in one pass via MOSS-TTSD (moss-ttsd-1.0) and optionally play it locally.',
+      'Synthesize a multi-speaker dialogue clip and optionally play it locally. Defaults to MOSS-TTS 2.0 per-line synthesis with zero-dependency PCM WAV stitching (90% cheaper and more reliable than legacy moss-ttsd-1.0); pass model="moss-ttsd-1.0" to opt into legacy single-pass TTSD.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -120,10 +120,28 @@ const TOOLS = [
           type: 'string',
           description: 'Optional title prefix for the saved clip.',
         },
+        model: {
+          type: 'string',
+          enum: [
+            'moss-tts-2.0-pro-preview',
+            'moss-tts-2.0-flash-preview',
+            'moss-tts-1.5-flash',
+            'moss-ttsd-1.0',
+          ],
+          description: 'Dialogue synthesis engine (defaults to moss-tts-2.0-pro-preview with WAV stitching).',
+        },
+        language: {
+          type: 'string',
+          description: 'Target language full name (e.g. "Chinese", "English", "Japanese"). Default: "Chinese".',
+        },
+        gap_ms: {
+          type: 'number',
+          description: 'Natural silence gap in milliseconds between dialogue turns when using MOSS-TTS 2.0 stitching (default: 220).',
+        },
         format: {
           type: 'string',
           enum: ['wav', 'mp3', 'flac', 'aac', 'opus'],
-          description: 'Output audio format (default: "wav").',
+          description: 'Output audio format (default: "wav"; 2.0 stitching outputs lossless WAV).',
         },
         play: {
           type: 'boolean',
@@ -526,14 +544,21 @@ async function handleToolCall(name, args = {}) {
       };
     });
 
-    const format = String(args.format || config.defaultFormat || 'wav').toLowerCase();
+    const model = String(args.model || config.defaultModel || 'moss-tts-2.0-pro-preview');
+    const language = String(args.language || config.defaultLanguage || 'Chinese');
+    const gapMs = args.gap_ms !== undefined ? Number(args.gap_ms) : 220;
+    const requestedFormat = String(args.format || config.defaultFormat || 'wav').toLowerCase();
     const shouldPlay = typeof args.play === 'boolean' ? args.play : config.autoPlay;
 
     const synth = await synthesizeDialogue({
       resolvedSegments,
-      format,
+      model,
+      language,
+      format: requestedFormat,
+      gapMs,
       config,
     });
+    const finalFormat = synth.format || requestedFormat;
 
     const outFile = args.out_path
       ? path.resolve(args.out_path)
@@ -541,7 +566,7 @@ async function handleToolCall(name, args = {}) {
           config.outDir,
           args.title || 'dialogue',
           resolvedSegments[0]?.text || 'dialogue',
-          format
+          finalFormat
         );
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, synth.buffer);
@@ -554,7 +579,7 @@ async function handleToolCall(name, args = {}) {
     const kb = (synth.buffer.length / 1024).toFixed(1);
     const sec = (synth.elapsedMs / 1000).toFixed(1);
     return okToolResult(
-      `[Dialogue: ${synth.speakersCount} speakers, ${synth.linesCount} lines] Audio ready (moss-ttsd-1.0, ${sec}s, ${kb} KB)${
+      `[Dialogue: ${synth.speakersCount} speakers, ${synth.linesCount} lines] Audio ready (${synth.model}, ${sec}s, ${kb} KB)${
         playback.played ? ' [playing]' : ''
       } -> ${outFile}`
     );

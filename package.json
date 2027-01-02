@@ -1,6 +1,6 @@
 {
   "name": "ai-vocal-cords",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Universal MOSS-TTS 2.0 MCP server that gives AI agents (Antigravity, DeepSeek Harness / DSH, OpenAI Codex, Claude Desktop, Cursor, etc.) real vocal cords with voice cloning, weighted random voice pools, multi-speaker dialogue, and overlap-free local audio playback.",
   "type": "module",
   "main": "./src/server.mjs",

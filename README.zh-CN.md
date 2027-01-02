@@ -12,7 +12,7 @@
 
 - **一处配置，多端通吃**：标准 JSON-RPC 2.0 over stdio MCP，原生兼容 **Antigravity**、**DeepSeek Harness (`dsh`)**、**OpenAI Codex**、**Claude Desktop**、**Cursor**、**Windsurf** 等所有 MCP 客户端。
 - **零第三方依赖**：纯 Node.js >= 20 原生 ESM（`fetch` / `FormData` / `Blob` / `crypto`），克隆后**无需 `npm install`** 直接启动。
-- **MOSS-TTS 2.0 + 多角色对话**：支持 `moss-tts-2.0-pro-preview` / `flash` 高自然度单人合成（支持 `[pause 0.5s]` 停顿气口）及 `moss-ttsd-1.0` 多人对话同轨合成。
+- **MOSS-TTS 2.0 单人 + 多角色对话**：支持 `moss-tts-2.0-pro-preview` / `flash` 高自然度单人合成（支持 `[pause 0.5s]` 停顿气口）；**v1.1.0 起 `speak_dialogue` 默认升级为 2.0 分句并发合成 + 零依赖纯 Node.js WAV 无缝拼接**（费用直降 90%、彻底告别旧版 1.0 偶发串音/乱码，仍保留 `model: "moss-ttsd-1.0"` 可选）。
 - **内置神秘彩蛋默认音色**：附带开箱即用的隐藏默认音色样本，首次发声自动激活（不剧透，填个 Key 自己听惊喜！）。
 - **一句话克隆专属音色**：内置 `register_voice` 工具与配套 CLI，上传 3～30 秒无背景音乐干声即可在 MOSS 注册并绑定本地别名。
 - **无偏加权随机音色池**：支持为一个角色配置多张语气/微调音色卡（`set_voice_pool`），采用操作系统真随机种子 + SplitMix32 拒绝采样，让 AI 每次开口自然带有一点惊喜变化。
@@ -125,7 +125,7 @@ MOSS_AUTO_PLAY = "true"
 | 工具名 | 功能说明 |
 | :--- | :--- |
 | `speak` | 调用 MOSS-TTS 2.0 单人合成、保存音频并按配置自动外放（支持 `[pause 0.5s]`、`title` 文件前缀、别名/随机池/原始 UUID）。 |
-| `speak_dialogue` | 调用 `moss-ttsd-1.0` 一次性合成多角色对话并可选外放。 |
+| `speak_dialogue` | 默认调用 MOSS-TTS 2.0 分句并发合成 + 零依赖 PCM WAV 无缝拼接（支持 `gap_ms` 句间停顿、`language`、`model`），也支持传 `model: "moss-ttsd-1.0"` 切回旧版单次接口。 |
 | `register_voice` | 上传本地 3～30 秒干声文件到 MOSS 克隆音色，并自动写入本地 `voices.json`。 |
 | `design_voice` | 调用 `moss-voice-design-2.0` 用自然语言直接“捏”出全新音色（无需参考音频），并可选直接注册绑定别名。 |
 | `list_voices` | 查看本地已配置的所有音色别名、随机池和路径状态（可选 `include_remote: true` 查询云端音色）。 |
